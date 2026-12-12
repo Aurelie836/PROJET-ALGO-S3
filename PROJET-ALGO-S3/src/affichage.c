@@ -22,6 +22,7 @@
 #define JAUNE         "\033[33m"
 #define FOND_VIOLET   "\033[45;97m"     /* stations de préparation P */
 #define FOND_BLEU     "\033[44;97m"     /* stations de charge C */
+#define BRIQUE        "\033[97;41m"     /* murs : texte blanc sur fond rouge */
 
 /* Une couleur de fond par état de robot. */
 #define COULEUR_LIBRE      "\033[1;30;47m"    /* blanc */
@@ -62,6 +63,25 @@ static int robot_sur_case(const InstantHistorique *photo, int x, int y)
 }
 
 /*
+ * Affiche une case de mur sous forme de brique (2 caractères).
+ * Une brique fait 4 caractères de large, donc 2 cases.
+ * Le "|" est le joint vertical entre deux briques, le "_" le joint horizontal.
+ * D'une ligne à l'autre, on décale les joints (comme un vrai mur) :
+ *   ligne paire   : ___|___|___|
+ *   ligne impaire : _|___|___|__
+ */
+static void afficher_brique(int x, int y)
+{
+    printf("%s", BRIQUE);
+    if ((x + y) % 2 == 0) {
+        printf("__");
+    } else {
+        printf("_|");
+    }
+    printf("%s", NORMAL);
+}
+
+/*
  * Affiche UNE case de la carte. Chaque case prend 2 caractères.
  *   - s'il y a un robot : son numéro (01, 02...) sur sa couleur d'état ;
  *   - sinon ce qu'il y a sur la carte : mur, étagère, flèche ou station.
@@ -82,7 +102,7 @@ static void afficher_case(const Entrepot *e, const InstantHistorique *photo, int
 
     /* 2. Sinon, on regarde le type de la case. */
     switch (e->carte[y][x]) {
-    case MUR:         printf("%s##%s", GRIS, NORMAL);  break;
+    case MUR:         afficher_brique(x, y);           break;
     case ETAGERE:     printf("%s[]%s", JAUNE, NORMAL); break;
     case VERS_HAUT:   printf("%s^ %s", GRIS, NORMAL);  break;
     case VERS_BAS:    printf("%sv %s", GRIS, NORMAL);  break;
